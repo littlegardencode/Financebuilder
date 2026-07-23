@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NSE Financial Dashboard Preview</title>
+  <style>
+    :root { --bg:#0b1220; --surface:#111827; --text:#f8fafc; --muted:#94a3b8; --border:#1e293b; --success:#22c55e; --danger:#ef4444; }
+    body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);}
+    header{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;background:#111827;border-bottom:1px solid var(--border)}
+    header nav a{color:var(--muted);margin-left:1rem;text-decoration:none;font-size:0.9rem}
+    header nav a.active{color:var(--text)}
+    main{max-width:1200px;margin:2rem auto;padding:0 1rem}
+    .section{margin-bottom:2rem}
+    .card-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1rem;}
+    .price-value{font-size:2rem;margin:0.4rem 0;}
+    .price-change.positive{color:var(--success)}
+    .price-change.negative{color:var(--danger)}
+    .controls{display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1rem}
+    .controls input,.controls select,button{border:1px solid var(--border);border-radius:12px;padding:0.75rem 1rem;background:#0f172a;color:var(--text)}
+    .news-summary{color:var(--muted);margin-top:0.75rem;}
+    .ratio-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));}
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 style="margin:0;font-size:1.5rem;">NSE Financial Dashboard</h1>
+      <p style="margin:0.25rem 0 0;color:var(--muted);font-size:0.95rem;">Live prices, news feed, and reports preview.</p>
+    </div>
+    <nav>
+      <a href="#" class="active">Dashboard</a>
+      <a href="#news">News</a>
+      <a href="#report">Report</a>
+    </nav>
+  </header>
+  <main>
+    <section class="section">
+      <div class="controls">
+        <input type="text" placeholder="Add NSE symbol" value="RELIANCE" />
+        <button>Add</button>
+      </div>
+      <div class="card-grid">
+        <div class="card">
+          <h3>RELIANCE</h3>
+          <p class="price-value">3,245.75</p>
+          <p class="price-change positive">+12.34 (+0.38%)</p>
+          <small>Updated 10 seconds ago</small>
+        </div>
+        <div class="card">
+          <h3>TCS</h3>
+          <p class="price-value">3,210.20</p>
+          <p class="price-change negative">-8.12 (-0.25%)</p>
+          <small>Updated 15 seconds ago</small>
+        </div>
+        <div class="card">
+          <h3>INFY</h3>
+          <p class="price-value">1,950.90</p>
+          <p class="price-change positive">+5.67 (+0.29%)</p>
+          <small>Updated 20 seconds ago</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="news">
+      <h2 style="margin-top:0;">News Feed</h2>
+      <div class="controls">
+        <select><option>RELIANCE</option><option>TCS</option><option>INFY</option></select>
+        <input type="text" placeholder="Keyword search" />
+      </div>
+      <div class="card-grid news-cards hidden">
+        <div class="card">
+          <h3>Reliance Q4 results beat estimates</h3>
+          <p class="news-summary">Market reaction remains positive after Reliance released strong quarterly revenue growth.</p>
+          <small style="color:var(--muted);">NSE News · 5 mins ago</small>
+        </div>
+        <div class="card">
+          <h3>TCS secures large banking deal</h3>
+          <p class="news-summary">TCS wins a multi-year contract, reinforcing its digital transformation pipeline.</p>
+          <small style="color:var(--muted);">NSE News · 12 mins ago</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="report">
+      <h2 style="margin-top:0;">Report</h2>
+      <div class="controls">
+        <input type="text" placeholder="Enter NSE symbol" value="RELIANCE" />
+        <button>Load Report</button>
+      </div>
+      <div class="ratio-grid hidden">
+        <div class="card"><strong>P/E Ratio</strong><p>24.8</p></div>
+        <div class="card"><strong>ROE</strong><p>18.3%</p></div>
+        <div class="card"><strong>Debt/Equity</strong><p>0.45</p></div>
+        <div class="card"><strong>EPS (TTM)</strong><p>134.5</p></div>
+      </div>
+    </section>
+  </main>
+    <script>
+      (function(){
+        const cards = Array.from(document.querySelectorAll('.price-card'));
+        const newsCards = document.querySelector('.news-cards');
+        const ratioGrid = document.querySelector('.ratio-grid');
+
+        // hide news and report until selection
+        const hideFeeds = () => {
+          if (newsCards) newsCards.classList.add('hidden');
+          if (ratioGrid) ratioGrid.classList.add('hidden');
+        };
+        hideFeeds();
+
+        const clearSelected = () => cards.forEach(c => c.classList.remove('selected'));
+
+        cards.forEach(card => {
+          card.addEventListener('mouseenter', () => {
+            let tip = card.querySelector('.hover-tip');
+            if (!tip) {
+              tip = document.createElement('div');
+              tip.className = 'hover-tip';
+              tip.textContent = 'Click to view news & report';
+              card.appendChild(tip);
+            }
+            tip.style.display = 'inline-block';
+          });
+          card.addEventListener('mouseleave', () => {
+            const tip = card.querySelector('.hover-tip');
+            if (tip) tip.style.display = 'none';
+          });
+          card.addEventListener('click', () => {
+            clearSelected();
+            card.classList.add('selected');
+            // show feeds
+            if (newsCards) newsCards.classList.remove('hidden');
+            if (ratioGrid) ratioGrid.classList.remove('hidden');
+            // set news select and report input
+            const symbol = card.querySelector('h3')?.textContent?.trim();
+            const newsSelect = document.querySelector('#news select');
+            const reportInput = document.querySelector('#report input');
+            if (newsSelect) {
+              for (const opt of newsSelect.options) {
+                if (opt.value === symbol) { opt.selected = true; break; }
+              }
+            }
+            if (reportInput) reportInput.value = symbol || '';
+          });
+        });
+      })();
+    </script>
+</body>
+</html>
